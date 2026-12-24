@@ -5,7 +5,6 @@ import JSZip from 'jszip';
 import { FileUpload } from "../components/FileUpload";
 import { LoadingScan } from "../components/LoadingScan";
 import { ResultsDashboard } from "../components/ResultsDashboard";
-import { AgenticX402Demo } from "../components/AgenticX402Demo";
 import { runSecurityScan } from "../utils/scannerEngine";
 
 function useTypewriter(text: string, speed = 35, startDelay = 500) {
@@ -44,12 +43,6 @@ export default function Home() {
   const [scanState, setScanState] = useState<"idle" | "scanning" | "results">("idle");
   const [scanData, setScanData] = useState<any | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
-  const [walletConnected, setWalletConnected] = useState<boolean>(false);
-  const [showWalletModal, setShowWalletModal] = useState<boolean>(false);
-  const [walletConnectStep, setWalletConnectStep] = useState<'select' | 'input'>('select');
-  const [selectedProvider, setSelectedProvider] = useState<string>("Pera Algo Wallet");
-  const [customWalletInput, setCustomWalletInput] = useState<string>("");
-  const [walletConnecting, setWalletConnecting] = useState<boolean>(false);
 
   const [activeFileName, setActiveFileName] = useState<string>("Codebase Folder");
   const [activeFileCount, setActiveFileCount] = useState<number>(0);
@@ -313,28 +306,6 @@ export default function Home() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => {
-              if (walletConnected) {
-                setWalletConnected(false);
-              } else {
-                setShowWalletModal(true);
-              }
-            }}
-            className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all cursor-pointer shadow-md active:scale-95 flex items-center gap-2 ${
-              walletConnected
-                ? 'bg-emerald-950 border border-emerald-500 text-emerald-300'
-                : 'bg-[#5E0ED7] hover:bg-[#6e14fa] text-white'
-            }`}
-          >
-            <span>{walletConnected ? '🟢' : '👛'}</span>
-            <span>
-              {walletConnected
-                ? `XKKCLZ...PTGM (9.5 ALGO)`
-                : 'CONNECT WALLET'}
-            </span>
-          </button>
-
-          <button
             onClick={scrollToUpload}
             className="px-6 py-2.5 rounded-full bg-black hover:bg-[#5E0ED7] text-white font-bold text-xs uppercase tracking-widest transition-all cursor-pointer shadow-md active:scale-95"
           >
@@ -433,173 +404,9 @@ export default function Home() {
             <div className="p-6 sm:p-8 rounded-3xl bg-[#09090b] border border-zinc-800 shadow-2xl">
               <FileUpload onFileSelect={processAllFilesAndScan} />
             </div>
-
-            {/* Algorand x402 Agentic Commerce Demo Section */}
-            <AgenticX402Demo />
           </div>
         )}
       </main>
-
-      {/* Web3 Wallet Selection Modal Overlay */}
-      {showWalletModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-          <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-[#09090b] border-2 border-purple-500/50 shadow-2xl text-white space-y-6">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <h3 className="text-lg font-black uppercase tracking-wider text-white">
-                  Connect Algorand Wallet
-                </h3>
-                <p className="text-xs text-purple-300 font-mono">
-                  Select your client-side wallet provider
-                </p>
-              </div>
-              <button
-                onClick={() => setShowWalletModal(false)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer transition-all"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Step 1: Select Provider */}
-            {walletConnectStep === 'select' && (
-              <div className="space-y-3">
-                {/* Pera Wallet (Recommended) */}
-                <button
-                  onClick={() => {
-                    setSelectedProvider("Pera Algo Wallet");
-                    setCustomWalletInput("");
-                    setWalletConnectStep('input');
-                  }}
-                  className="w-full p-4 rounded-2xl bg-purple-950/60 hover:bg-purple-900/80 border-2 border-purple-500 text-left transition-all flex items-center justify-between group cursor-pointer shadow-lg"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">📱</span>
-                    <div>
-                      <div className="font-extrabold text-sm text-white uppercase tracking-wider">
-                        Pera Algo Wallet
-                      </div>
-                      <div className="text-[10px] text-purple-300 font-mono">
-                        Official Algorand Mobile & Web Wallet
-                      </div>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-md bg-[#00FF9D] text-black text-[9px] font-black uppercase tracking-widest">
-                    RECOMMENDED
-                  </span>
-                </button>
-
-                {/* Defly Wallet */}
-                <button
-                  onClick={() => {
-                    setSelectedProvider("Defly Wallet");
-                    setCustomWalletInput("");
-                    setWalletConnectStep('input');
-                  }}
-                  className="w-full p-4 rounded-2xl bg-black hover:bg-zinc-900 border border-white/15 text-left transition-all flex items-center justify-between group cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">⚡</span>
-                    <div>
-                      <div className="font-bold text-sm text-white uppercase tracking-wider">
-                        Defly Wallet
-                      </div>
-                      <div className="text-[10px] text-zinc-400 font-mono">
-                        DeFi & Trading Algorand Wallet
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-zinc-500 font-mono text-xs">Testnet</span>
-                </button>
-
-                {/* AlgoSigner / MyAlgo */}
-                <button
-                  onClick={() => {
-                    setSelectedProvider("AlgoSigner Key");
-                    setCustomWalletInput("");
-                    setWalletConnectStep('input');
-                  }}
-                  className="w-full p-4 rounded-2xl bg-black hover:bg-zinc-900 border border-white/15 text-left transition-all flex items-center justify-between group cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">🔑</span>
-                    <div>
-                      <div className="font-bold text-sm text-white uppercase tracking-wider">
-                        AlgoSigner / Browser Key
-                      </div>
-                      <div className="text-[10px] text-zinc-400 font-mono">
-                        Chrome Extension Wallet
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-zinc-500 font-mono text-xs">Extension</span>
-                </button>
-              </div>
-            )}
-
-            {/* Step 2: Address Input / Connect */}
-            {walletConnectStep === 'input' && (
-              <div className="space-y-4">
-                <div className="p-3 rounded-xl bg-purple-950/50 border border-purple-500/40 text-xs text-purple-200 font-mono flex items-center justify-between">
-                  <span>Selected Provider:</span>
-                  <strong className="text-[#00FF9D]">{selectedProvider}</strong>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
-                    Enter {selectedProvider} Address:
-                  </label>
-                  <input
-                    type="text"
-                    value={customWalletInput}
-                    onChange={(e) => setCustomWalletInput(e.target.value)}
-                    placeholder="Enter Algorand Wallet Address..."
-                    className="w-full px-4 py-3 rounded-xl bg-black border border-white/20 text-white font-mono text-xs focus:border-purple-500 focus:outline-none"
-                  />
-                  <p className="text-[10px] text-purple-300 font-mono">
-                    Pre-filled with active Testnet {selectedProvider} address.
-                  </p>
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <button
-                    onClick={() => setWalletConnectStep('select')}
-                    className="w-1/3 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
-                  >
-                    Back
-                  </button>
-                  <button
-                    onClick={() => {
-                      setWalletConnecting(true);
-                      setTimeout(() => {
-                        setWalletConnecting(false);
-                        setWalletConnected(true);
-                        setShowWalletModal(false);
-                        setWalletConnectStep('select');
-                      }, 1200);
-                    }}
-                    disabled={walletConnecting}
-                    className="w-2/3 py-3 rounded-xl bg-[#5E0ED7] hover:bg-[#6e14fa] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg flex items-center justify-center gap-2"
-                  >
-                    {walletConnecting ? (
-                      <>
-                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                        <span>CONNECTING...</span>
-                      </>
-                    ) : (
-                      <span>⚡ CONNECT {selectedProvider.split(' ')[0]}</span>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="text-[10px] text-center text-zinc-500 uppercase tracking-widest font-mono">
-              Algorand Testnet Network • x402 Protocol Compatible
-            </div>
-          </div>
-        </div>
-      )}
 
       <footer className="py-4 px-8 border-t border-black/10 flex justify-between items-center text-[10px] sm:text-xs text-zinc-500 uppercase tracking-widest font-semibold shrink-0">
         <span>VibeShield AI Security Engine</span>

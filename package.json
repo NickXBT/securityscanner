@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@google/genai": "^2.15.0",
-    "algosdk": "^3.6.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "hls.js": "^1.6.16",
